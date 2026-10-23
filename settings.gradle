@@ -1,1 +1,6 @@
 rootProject.name = 'TaskTracker'
+include 'common'
+include 'task-tracker-backend'
+include 'task-tracker-email-sender'
+include 'task-tracker-scheduler'
+include 'task-tracker-summarization-server'

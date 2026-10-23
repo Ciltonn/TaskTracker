@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: task-tracker-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tasktracker
+    ports:
+      - "5434:5432"
+    volumes:
+      - task-tracker-pgdata:/var/lib/postgresql/data
+
+volumes:
+  task-tracker-pgdata:
