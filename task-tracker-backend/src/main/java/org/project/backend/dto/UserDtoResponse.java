@@ -1,5 +1,13 @@
 package org.project.backend.dto;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-public record UserDtoResponse(String email) {
+@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
+public class UserDtoResponse {
+   private String email;
    }
