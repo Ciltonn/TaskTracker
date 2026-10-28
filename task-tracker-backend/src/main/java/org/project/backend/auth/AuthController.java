@@ -1,4 +1,4 @@
-package org.project.backend.users;
+package org.project.backend.auth;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.project.backend.dto.UserDtoRequest;
