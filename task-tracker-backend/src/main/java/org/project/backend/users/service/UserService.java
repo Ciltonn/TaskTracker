@@ -3,7 +3,7 @@ package org.project.backend.users.service;
 import org.project.backend.dto.UserDtoRequest;
 import org.project.backend.dto.UserDtoResponse;
 import org.project.backend.exception.ConflictException;
-import org.project.backend.exception.EmailNotFoundException;
+import org.project.backend.exception.NotFoundException;
 import org.project.backend.users.model.User;
 import org.project.backend.users.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +38,7 @@ public class UserService implements UserDetailsService {
         );
         try {
             User saved = userRepository.save(user);
-            return new UserDtoResponse(saved.getEmail());
+            return new UserDtoResponse(saved.getId(), saved.getEmail());
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("User already exists");
         }
@@ -51,6 +51,6 @@ public class UserService implements UserDetailsService {
                         .username(user.getEmail())
                         .password(user.getPassword())
                         .build())
-                .orElseThrow(() -> new EmailNotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 }
