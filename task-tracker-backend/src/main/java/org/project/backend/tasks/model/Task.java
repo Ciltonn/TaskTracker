@@ -1,10 +1,7 @@
 package org.project.backend.tasks.model;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.project.backend.users.model.User;
 import java.time.LocalDateTime;
 
@@ -13,6 +10,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Setter
 public class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,7 +19,7 @@ public class Task {
     private String title;
     @Column(columnDefinition = "TEXT")
     private String description;
-    private Long userId;
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status;
     @Column(name = "completed_at")
@@ -29,6 +27,13 @@ public class Task {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    public Task(String title, String description, Status status,User user) {
+        this.title = title;
+        this.description = description;
+        this.status = status;
+        this.user = user;
+    }
 }
 
 

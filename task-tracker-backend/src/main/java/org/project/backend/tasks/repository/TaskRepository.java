@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
     Optional<Task> findAllByUserId (Long userId);
+    Optional<Task> findTaskByUserIdAndTaskId(Long userId, Long taskId);
 }
