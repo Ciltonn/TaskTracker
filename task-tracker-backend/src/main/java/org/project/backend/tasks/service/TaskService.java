@@ -27,7 +27,7 @@ public class TaskService {
     @Transactional(readOnly = true)
     public List<TaskDto> getTaskByUserId(Long userId) {
         return taskRepository.findAllByUserId(userId).stream()
-                .map(task -> new TaskDto(task.getTitle(), task.getDescription(), task.getStatus()))
+                .map(this::toDto)
                 .toList();
     }
     @Transactional
@@ -39,17 +39,23 @@ public class TaskService {
     }
     @Transactional
     public TaskDto updateTask(Long userId, Long taskId, TaskDto taskDto) {
-        Task task = taskRepository.findTaskByUserIdAndTaskId(userId, taskId)
+        Task task = taskRepository.findByIdAndUserId(taskId, userId)
                 .orElseThrow(()->new NotFoundException("Task not found"));
-        task.setTitle(taskDto.getTitle());
-        task.setDescription(taskDto.getDescription());
-        task.setStatus(taskDto.getStatus());
+        if(taskDto.getTitle()!=null) {
+            task.setTitle(taskDto.getTitle());
+        }
+        if(taskDto.getDescription()!=null) {
+            task.setDescription(taskDto.getDescription());
+        }
+        if(taskDto.getStatus()!=null) {
+            task.setStatus(taskDto.getStatus());
+        }
         return toDto(taskRepository.save(task));
 
     }
     @Transactional
     public void deleteTask(Long userId, Long taskId) {
-        Task task = taskRepository.findTaskByUserIdAndTaskId(userId, taskId)
+        Task task = taskRepository.findByIdAndUserId(userId, taskId)
                 .orElseThrow(()->new NotFoundException("Task not found"));
         taskRepository.delete(task);
     }

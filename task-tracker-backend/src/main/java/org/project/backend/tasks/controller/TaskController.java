@@ -31,13 +31,13 @@ public class TaskController {
        return ResponseEntity.ok(taskService.createTask(extractUserId(authentication), taskDto));
     }
     @PatchMapping("/{id}")
-    public ResponseEntity<TaskDto> updateTask(@PathVariable Long taskId,
+    public ResponseEntity<TaskDto> updateTask(@PathVariable("id") Long taskId,
                                               @RequestBody TaskDto taskDto,
                                               Authentication authentication){
         return ResponseEntity.ok(taskService.updateTask(extractUserId(authentication), taskId, taskDto));
     }
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long taskId,
+    public ResponseEntity<Void> deleteTask(@PathVariable("id") Long taskId,
                                            Authentication authentication) {
         taskService.deleteTask(extractUserId(authentication), taskId);
         return ResponseEntity.noContent().build();
