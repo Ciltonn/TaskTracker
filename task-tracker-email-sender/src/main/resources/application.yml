@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: task-tracker-email-sender
+
+  main:
+    web-application-type: none
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: email-sender-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "org.project.common.dto"
+
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 2525
+    username: <твой_логин_mailtrap>
+    password: <твой_пароль_mailtrap>
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true

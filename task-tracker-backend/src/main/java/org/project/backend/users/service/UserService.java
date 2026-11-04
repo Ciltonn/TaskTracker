@@ -1,9 +1,11 @@
 package org.project.backend.users.service;
 
+import org.progect.common.dto.EmailMessageDto;
 import org.project.backend.dto.UserDtoRequest;
 import org.project.backend.dto.UserDtoResponse;
 import org.project.backend.exception.ConflictException;
 import org.project.backend.exception.NotFoundException;
+import org.project.backend.kafka.KafkaProducerService;
 import org.project.backend.users.model.User;
 import org.project.backend.users.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,11 +23,13 @@ import static org.springframework.security.core.userdetails.User.builder;
 public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final KafkaProducerService kafkaProducerService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, KafkaProducerService kafkaProducerService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.kafkaProducerService = kafkaProducerService;
     }
 
     @Transactional
@@ -38,6 +42,7 @@ public class UserService implements UserDetailsService {
         );
         try {
             User saved = userRepository.save(user);
+            kafkaProducerService.sendEmail(new EmailMessageDto(saved.getEmail(), "Thanks for register"));
             return new UserDtoResponse(saved.getId(), saved.getEmail());
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("User already exists");
