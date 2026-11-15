@@ -1,6 +1,6 @@
 package org.project.backend.kafka;
 
-import org.progect.common.dto.EmailMessageDto;
+import org.project.common.dto.EmailMessageDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
