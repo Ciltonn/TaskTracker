@@ -1,12 +1,13 @@
 package org.project.backend.tasks.service;
 
-import org.project.backend.dto.TaskDto;
+import org.project.backend.dto.TaskRequestDto;
+import org.project.backend.dto.TaskResponseDto;
 import org.project.backend.exception.NotFoundException;
 import org.project.backend.tasks.model.Status;
 import org.project.backend.tasks.model.Task;
 import org.project.backend.tasks.repository.TaskRepository;
 import org.project.backend.users.model.User;
-import org.project.backend.users.repository.UserRepository;
+import org.project.backend.users.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,50 +17,54 @@ import java.util.List;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     @Autowired
-    public TaskService(TaskRepository taskRepository, UserRepository userRepository) {
+    public TaskService(TaskRepository taskRepository, UserService userService) {
         this.taskRepository = taskRepository;
-        this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     @Transactional(readOnly = true)
-    public List<TaskDto> getTaskByUserId(Long userId) {
+    public List<TaskResponseDto> getTaskByUserId(Long userId) {
         return taskRepository.findAllByUserId(userId).stream()
                 .map(this::toDto)
                 .toList();
     }
     @Transactional
-    public TaskDto createTask(Long userId, TaskDto taskDto) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(()->new NotFoundException("User not found"));
-        Task task = new Task(taskDto.getTitle(), taskDto.getDescription(), Status.TODO, user);
+    public TaskResponseDto createTask(Long userId, TaskRequestDto taskRequestDto) {
+        User user = userService.findById(userId);
+        Task task = new Task(taskRequestDto.getTitle(), taskRequestDto.getDescription(), Status.TODO, user);
         return toDto(taskRepository.save(task));
     }
     @Transactional
-    public TaskDto updateTask(Long userId, Long taskId, TaskDto taskDto) {
+    public TaskResponseDto updateTask(Long userId, Long taskId, TaskRequestDto taskRequestDto) {
         Task task = taskRepository.findByIdAndUserId(taskId, userId)
                 .orElseThrow(()->new NotFoundException("Task not found"));
-        if(taskDto.getTitle()!=null) {
-            task.setTitle(taskDto.getTitle());
+        if(taskRequestDto.getTitle()!=null) {
+            task.setTitle(taskRequestDto.getTitle());
         }
-        if(taskDto.getDescription()!=null) {
-            task.setDescription(taskDto.getDescription());
+        if(taskRequestDto.getDescription()!=null) {
+            task.setDescription(taskRequestDto.getDescription());
         }
-        if(taskDto.getStatus()!=null) {
-            task.setStatus(taskDto.getStatus());
+        if(taskRequestDto.getStatus()!=null) {
+            task.setStatus(taskRequestDto.getStatus());
         }
         return toDto(taskRepository.save(task));
 
     }
     @Transactional
     public void deleteTask(Long userId, Long taskId) {
-        Task task = taskRepository.findByIdAndUserId(userId, taskId)
+        Task task = taskRepository.findByIdAndUserId(taskId, userId)
                 .orElseThrow(()->new NotFoundException("Task not found"));
         taskRepository.delete(task);
     }
-    private TaskDto toDto(Task task) {
-        return new TaskDto(task.getTitle(), task.getDescription(), task.getStatus());
+    private TaskResponseDto toDto(Task task) {
+        return new TaskResponseDto(
+                task.getId(),
+                task.getTitle(),
+                task.getDescription(),
+                task.getStatus(),
+                task.getCompletedAt());
     }
 }
