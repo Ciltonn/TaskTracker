@@ -20,35 +20,28 @@ import java.util.Map;
 @RequestMapping("/auth")
 public class AuthController {
     private final AuthenticationManager authenticationManager;
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final JwtService jwtService;
 
     @Autowired
-    public AuthController(AuthenticationManager authenticationManager, UserRepository userRepository, JwtService jwtService) {
+    public AuthController(AuthenticationManager authenticationManager, UserService userService, JwtService jwtService) {
         this.authenticationManager = authenticationManager;
-        this.userRepository = userRepository;
+        this.userService = userService;
         this.jwtService = jwtService;
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> signIn(@RequestBody UserDtoRequest userDtoRequest) {
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userDtoRequest.getEmail(), userDtoRequest.getPassword()));
-        User user = userRepository.findByEmail(userDtoRequest.getEmail())
-                .orElseThrow(() -> new NotFoundException("User not found"));
+        User user = userService.getByEmail(userDtoRequest.getEmail());
         String token = jwtService.generationToken(user);
         return ResponseEntity.ok()
                 .header("Authorization", "Bearer " + token)
                 .body(Map.of("message", "Login successful"));
     }
 
-    @PostMapping("/sign-up")
-    public ResponseEntity<UserDtoResponse> signUp(@RequestBody UserDtoRequest userDtoRequest,
-                                                  HttpServletRequest httpServletRequest) {
-        return null;
-    }
-
     @PostMapping("/sign-out")
     public ResponseEntity<Void> signOut(HttpServletRequest httpServletRequest) {
-        return null;
+        return ResponseEntity.noContent().build();
     }
 }
