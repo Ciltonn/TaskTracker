@@ -1,6 +1,6 @@
 package org.project.backend.users.service;
 
-import org.progect.common.dto.EmailMessageDto;
+import org.project.common.dto.EmailMessageDto;
 import org.project.backend.dto.UserDtoRequest;
 import org.project.backend.dto.UserDtoResponse;
 import org.project.backend.exception.ConflictException;
@@ -33,7 +33,7 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public UserDtoResponse register(UserDtoRequest userDtoRequest) {
+    public User register(UserDtoRequest userDtoRequest) {
         if (userRepository.existsByEmail(userDtoRequest.getEmail())) {
             throw new ConflictException("Email already exists");
         }
@@ -42,8 +42,8 @@ public class UserService implements UserDetailsService {
         );
         try {
             User saved = userRepository.save(user);
-            kafkaProducerService.sendEmail(new EmailMessageDto(saved.getEmail(), "Thanks for register"));
-            return new UserDtoResponse(saved.getId(), saved.getEmail());
+            kafkaProducerService.sendEmail(new EmailMessageDto(saved.getEmail(), "Register", "Thanks for register"));
+            return saved;
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("User already exists");
         }
@@ -55,7 +55,19 @@ public class UserService implements UserDetailsService {
                 .map(user -> builder()
                         .username(user.getEmail())
                         .password(user.getPassword())
+                        .authorities("ROLE_USER")
                         .build())
                 .orElseThrow(() -> new NotFoundException("User not found"));
+    }
+    @Transactional(readOnly = true)
+    public User getByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+    }
+
+    @Transactional (readOnly = true)
+    public User findById(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(()-> new NotFoundException("User not found"));
     }
 }
