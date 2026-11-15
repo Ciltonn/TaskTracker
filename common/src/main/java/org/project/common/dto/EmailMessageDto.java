@@ -1,4 +1,4 @@
-package org.progect.common.dto;
+package org.project.common.dto;
 
 public record EmailMessageDto(String to, String title, String message) {
    }
