@@ -9,7 +9,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.stream.Collectors;
 @Slf4j
@@ -20,20 +20,20 @@ public class SummarizationListener {
 
     private final LlmClient llmClient;
     private final KafkaTemplate<String, String> kafkaTemplate;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
     @KafkaListener(topics = "SUMMARIZATION_REQUEST", groupId = "summarization-server-group")
     public void handleRequest(String request,
                               @Header(value = KafkaHeaders.RECEIVED_KEY, required = false) String key) {
         try {
-            SummarizationRequestDto summarizationRequestDto  = objectMapper.readValue(request, SummarizationRequestDto.class);
+            SummarizationRequestDto summarizationRequestDto  = jsonMapper.readValue(request, SummarizationRequestDto.class);
             String prompt = buildPrompt(summarizationRequestDto);
             String report = llmClient.generateReport(prompt);
             SummarizationResponseDto response = new SummarizationResponseDto(
                     summarizationRequestDto.id(),
                     report
             );
-            kafkaTemplate.send(RESPONSE_TOPIC, summarizationRequestDto.id(), objectMapper.writeValueAsString(response));
+            kafkaTemplate.send(RESPONSE_TOPIC, summarizationRequestDto.id(), jsonMapper.writeValueAsString(response));
             log.info("Generate report for user {}", key);
         } catch (Exception e) {
             log.error("Failed to generate report for user {}", key, e);

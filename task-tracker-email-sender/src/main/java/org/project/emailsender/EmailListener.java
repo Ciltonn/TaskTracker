@@ -1,6 +1,5 @@
 package org.project.emailsender;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.project.common.dto.EmailMessageDto;
@@ -8,18 +7,19 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class EmailListener {
     private final JavaMailSender javaMailSender;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
     @KafkaListener(topics = "EMAIL_SENDING_TASKS", groupId = "email-sender-group")
     public void handleEmail(String messageJson) {
         try {
-            EmailMessageDto messageDto = objectMapper.readValue(messageJson, EmailMessageDto.class);
+            EmailMessageDto messageDto = jsonMapper.readValue(messageJson, EmailMessageDto.class);
             try {
                 SimpleMailMessage message = new SimpleMailMessage();
                 message.setTo(messageDto.to());
