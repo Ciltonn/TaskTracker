@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: task-tracker-summarization-server
+
+  main:
+    web-application-type: none
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: summarization-server-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        spring.json.trusted.packages: "org.project.common.dto"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+llm:
+  api-key: ${LLM_API_KEY}
+  base-url: ${LLM_BASE_URL}
+  model: ${LLM_MODEL}
