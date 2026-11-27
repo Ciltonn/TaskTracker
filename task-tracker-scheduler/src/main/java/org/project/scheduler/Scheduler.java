@@ -44,10 +44,10 @@ public class Scheduler {
         }
     }
 
-    private void processUser(User user) {
+    private void processUser(User user) throws Exception {
         List<Task> tasks = taskRepository.findTaskByUserId(user.getId());
         if (tasks.isEmpty()) {
-            log.error("Tasks by user is empty " + user.getId());
+            log.info("Tasks by user is empty " + user.getId());
             return;
         }
         List<SummarizationRequestDto.TaskDtoRequest> tasksDto = tasks.stream()
