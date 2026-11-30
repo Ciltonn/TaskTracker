@@ -2,13 +2,14 @@ name: Build and Push Docker Images
 
 on:
   push:
-    branches: ["master" ]
+    branches: ["master"]
   workflow_dispatch:
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         service: [backend, scheduler, email-sender, summarization]
         include:
