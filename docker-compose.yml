@@ -33,5 +33,58 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+  backend:
+    build:
+      context: .
+      dockerfile: task-tracker-backend/Dockerfile
+    container_name: task-tracker-backend
+    depends_on:
+      - postgres
+      - kafka
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tasktracker
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "8080:8080"
+  summarization:
+    build:
+      context: .
+      dockerfile: task-tracker-summarization-server/Dockerfile
+    container_name: task-tracker-summarization
+    depends_on:
+      - kafka
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_MODEL: ${LLM_MODEL}
+  email-sender:
+      build:
+        context: .
+        dockerfile: task-tracker-email-sender/Dockerfile
+      container_name: task-tracker-email-sender
+      depends_on:
+        - kafka
+        - mailpit
+      environment:
+        SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+        MAIL_HOST: mailpit
+        MAIL_PORT: 1025
+        MAIL_USERNAME: test
+        MAIL_PASSWORD: test
+  scheduler:
+      build:
+        context: .
+        dockerfile: task-tracker-scheduler/Dockerfile
+      container_name: task-tracker-scheduler
+      depends_on:
+        - postgres
+        - kafka
+        - summarization
+        - email-sender
+      environment:
+        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tasktracker
+        SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
 volumes:
   task-tracker-pgdata:
