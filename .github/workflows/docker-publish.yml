@@ -45,4 +45,5 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           push: true
+          no-cache: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/tasktracker-${{ matrix.service }}:latest
